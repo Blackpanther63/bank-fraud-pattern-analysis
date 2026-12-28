@@ -1,0 +1,649 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Fiscal\",\"RBI\",\"Types\",\"States\",\"Rules\"]"
+      },
+      {
+        "name": "PBI_ProTooling",
+        "value": "[\"DevMode\"]"
+      }
+    ],
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "name": "RBIToFiscal",
+        "fromColumn": "FY",
+        "fromTable": "RBI",
+        "toColumn": "FY",
+        "toTable": "Fiscal"
+      },
+      {
+        "name": "TypesToFiscal",
+        "fromColumn": "FY",
+        "fromTable": "Types",
+        "toColumn": "FY",
+        "toTable": "Fiscal"
+      },
+      {
+        "name": "StatesToFiscal",
+        "fromColumn": "FY",
+        "fromTable": "States",
+        "toColumn": "FY",
+        "toTable": "Fiscal"
+      }
+    ],
+    "roles": [
+      {
+        "name": "Maharashtra",
+        "annotations": [
+          {
+            "name": "PBI_Id",
+            "value": "e035ffb7802348729024eb9a2aa3be26"
+          }
+        ],
+        "modelPermission": "read",
+        "tablePermissions": [
+          {
+            "name": "States",
+            "filterExpression": "'States'[State] = \"Maharashtra\" "
+          }
+        ]
+      }
+    ],
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "Fiscal",
+        "columns": [
+          {
+            "name": "FY",
+            "dataType": "string",
+            "lineageTag": "be80c616-85b4-4c64-8769-970d50bc30d5",
+            "sourceColumn": "FY",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "StartYear",
+            "dataType": "int64",
+            "lineageTag": "ab71fa82-0b15-45bd-98be-a17da87759b5",
+            "sourceColumn": "StartYear",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "a9d8821f-cbf0-4aff-a3f9-ae71e7b8aca7",
+        "partitions": [
+          {
+            "name": "Fiscal",
+            "mode": "import",
+            "source": {
+              "expression": "#table(type table [FY=text,StartYear=Int64.Type],{{\"2023-24\",2023},{\"2024-25\",2024},{\"2025-26\",2025}})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "RBI",
+        "columns": [
+          {
+            "name": "FY",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "6403e280-3452-409f-b330-0b2a3034fd01",
+            "sourceColumn": "FY",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "lineageTag": "ebacf250-17d6-4b00-a284-8aa4de9b8017",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Cases",
+            "dataType": "int64",
+            "lineageTag": "b9c4175b-d5e0-4fe4-a3f8-02ae5eb35358",
+            "sourceColumn": "Cases",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "InvolvedCr",
+            "dataType": "decimal",
+            "lineageTag": "48d42d38-e6aa-4e56-a9dd-96026a98e645",
+            "sourceColumn": "InvolvedCr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "lineageTag": "0f0400be-3eb1-4a83-ab75-24364f2ae730",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "b05ceb25-c23e-4c6a-b99f-af6f4ecfd6a5",
+        "measures": [
+          {
+            "name": "Report year",
+            "expression": "SELECTEDVALUE('Fiscal'[StartYear], MAX('Fiscal'[StartYear]))",
+            "formatString": "0",
+            "lineageTag": "fb977ce1-0a0c-440a-b59b-0f84492b2cfc"
+          },
+          {
+            "name": "Reported cases",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('RBI'[Cases]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0",
+            "lineageTag": "7f00fa89-d7a6-493e-8db5-347c7f057ba7"
+          },
+          {
+            "name": "Amount involved",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('RBI'[InvolvedCr]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0",
+            "lineageTag": "dc8b9015-f24e-4b6c-8d64-c2c538394b6e"
+          },
+          {
+            "name": "Lakh per case",
+            "expression": "DIVIDE([Amount involved]*100,[Reported cases])",
+            "formatString": "#,0.00",
+            "lineageTag": "8e3a5e49-d64b-4427-a1e5-a84aaa84d5d4"
+          },
+          {
+            "name": "Cases YoY",
+            "expression": "VAR y = [Report year] VAR prev = CALCULATE(SUM('RBI'[Cases]), REMOVEFILTERS('Fiscal'), 'Fiscal'[StartYear] = y-1) RETURN DIVIDE([Reported cases]-prev,prev)",
+            "formatString": "0.00%",
+            "lineageTag": "7bfd37b3-5cdb-4b6f-8012-778b186535d5"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "RBI",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Rows = Csv.Document(if ProjectRoot = \"\" then Binary.FromText(\"cmVwb3J0X2Z5LGNhdGVnb3J5LGNhc2VzLGludm9sdmVkX2NyLHN0YXR1cw0KMjAyMy0yNCxUb3RhbCwzNTgwMCwxMTAxMy4wMDAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsVG90YWwsMjM3MjIsMzI4MDMuMDAwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LFRvdGFsLDEwMTE0LDQ4MDIxLjAwMDAwMCxyZXBvcnRlZA0K\", BinaryEncoding.Base64) else File.Contents(ProjectRoot & \"/data/clean/rbi_totals.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars=true]),",
+                "    Labels = Table.RenameColumns(Headers,{{\"report_fy\",\"FY\"},{\"category\",\"Category\"},{\"cases\",\"Cases\"},{\"involved_cr\",\"InvolvedCr\"},{\"status\",\"Status\"}}),",
+                "    Typed = Table.TransformColumnTypes(Labels,{{\"FY\",type text},{\"Category\",type text},{\"Cases\",Int64.Type},{\"InvolvedCr\",Currency.Type},{\"Status\",type text}},\"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Types",
+        "columns": [
+          {
+            "name": "FY",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "3a824b14-e26c-435d-8e88-88357eae1e9a",
+            "sourceColumn": "FY",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Category",
+            "dataType": "string",
+            "lineageTag": "33bffbb5-9bc1-48f6-827d-37bdf65e9c1f",
+            "sourceColumn": "Category",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Cases",
+            "dataType": "int64",
+            "lineageTag": "644d8061-3708-4092-a116-9d58833c85d5",
+            "sourceColumn": "Cases",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "InvolvedCr",
+            "dataType": "decimal",
+            "lineageTag": "1ae33905-8649-472b-8aa7-ebb313e3eab1",
+            "sourceColumn": "InvolvedCr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RecoveredCr",
+            "dataType": "decimal",
+            "lineageTag": "c9a0fef4-b48d-4a02-84b4-234ea7263566",
+            "sourceColumn": "RecoveredCr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "lineageTag": "174aa549-90e1-4d3c-9cdb-38348bc74507",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "1064039e-0b3a-48ac-a383-e32e0d2f35fc",
+        "measures": [
+          {
+            "name": "Type involved",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('Types'[InvolvedCr]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0.00",
+            "lineageTag": "884430b2-27b9-4ab7-a000-1646312e197b"
+          },
+          {
+            "name": "Type recovered",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('Types'[RecoveredCr]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0.00",
+            "lineageTag": "43534f96-5661-4c8f-b1f2-e514645b9914"
+          },
+          {
+            "name": "Type cases",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('Types'[Cases]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0",
+            "lineageTag": "2518f0be-8ab8-45ac-ab1c-df57e720944e"
+          },
+          {
+            "name": "Type gap",
+            "expression": "[Type involved]-[Type recovered]",
+            "formatString": "#,0.00",
+            "lineageTag": "1b96cca8-56b2-417e-a850-73a19fd05b18"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Types",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Rows = Csv.Document(if ProjectRoot = \"\" then Binary.FromText(\"cmVwb3J0X2Z5LGZyYXVkX3R5cGUsY2FzZXMsaW52b2x2ZWRfY3IscmVjb3ZlcmVkX2NyLHN0YXR1cw0KMjAyMy0yNCxBZHZhbmNlcyw1MTI3LDg5MjAuNDQwMDAwLDI2NS41NjAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsQ2FyZCAvIEludGVybmV0LDI5MzIzOSwyMDYwLjc1MDAwMCwxNTEuODUwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LERlcG9zaXRzLDQzMTM0LDI4NC45NjAwMDAsMjguNzAwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LE9mZi1iYWxhbmNlIHNoZWV0LDEwLDE5OS4wNjAwMDAsMC4zNzAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsQ2FzaCwzMzg4LDg0LjcwMDAwMCwzMy41MjAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsIkNoZXF1ZXMgLyBERHMsIGV0Yy4iLDE3OCw0MS44NjAwMDAsNy44NTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsRm9yZXgsMjQsMzguMTcwMDAwLDAuMzUwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LE90aGVycyw2MjUsMzYuMTIwMDAwLDEwLjk2MDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxJbnRlci1CcmFuY2ggQWNjb3VudHMsMzMsOS44NDAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsQ2xlYXJpbmcgQWNjb3VudHMsMjAsMS45NjAwMDAsMC4xODAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsQWR2YW5jZXMsOTM5MSwyOTI2Ny40MjAwMDAsMTIzNi45NTAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsT3RoZXJzLDkyMDYsMTAxMi43NzAwMDAsNDEuMDgwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LENhcmQgLyBJbnRlcm5ldCwxNDQ4NTUsODIxLjg4MDAwMCw0Ny40ODAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsRGVwb3NpdHMsMTI2NjYsNTM2LjQ4MDAwMCw2My43MzAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsT2ZmLWJhbGFuY2Ugc2hlZXQsMTUsMjY5LjgxMDAwMCwzMS4zMjAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsIkNoZXF1ZXMgLyBERHMsIGV0Yy4iLDE1Myw3NC4zNzAwMDAsNC42NTAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsQ2FzaCwxOTgwLDQyLjIzMDAwMCwxNi43ODAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsRm9yZXgsMjksMTUuOTkwMDAwLDAuMDAwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LENsZWFyaW5nIEFjY291bnRzLDExLDEuODEwMDAwLDEuMDMwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LEludGVyLUJyYW5jaCBBY2NvdW50cyw0LDAuNDUwMDAwLDAuMzMwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LEFkdmFuY2VzLDEwNjc4LDQwNzM5Ljc0MDAwMCwyNzg3LjkwMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixPdGhlcnMsMjE4NCw2MTM2Ljk4MDAwMCwxNy4zODAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsT2ZmLWJhbGFuY2Ugc2hlZXQsOCw1MjAuNTgwMDAwLDAuOTMwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LERlcG9zaXRzLDM4ODcsMjkyLjYxMDAwMCw2MC45NTAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsRm9yZXgsNTIsMTI0LjcwMDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixDYXJkIC8gSW50ZXJuZXQsNTk5NywzNS44NTAwMDAsMTAuMTEwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LENhc2gsNDQyLDM1LjE0MDAwMCwyMi4wNDAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsIkNoZXF1ZXMgLyBERHMsIGV0Yy4iLDExNiwxMy44OTAwMDAsMS40MjAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsQ2xlYXJpbmcgQWNjb3VudHMsNSwxMC41NjAwMDAsNS4yNDAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsSW50ZXItQnJhbmNoIEFjY291bnRzLDAsMC4wMDAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCg==\", BinaryEncoding.Base64) else File.Contents(ProjectRoot & \"/data/clean/india_types.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars=true]),",
+                "    Labels = Table.RenameColumns(Headers,{{\"report_fy\",\"FY\"},{\"fraud_type\",\"Category\"},{\"cases\",\"Cases\"},{\"involved_cr\",\"InvolvedCr\"},{\"recovered_cr\",\"RecoveredCr\"},{\"status\",\"Status\"}}),",
+                "    Typed = Table.TransformColumnTypes(Labels,{{\"FY\",type text},{\"Category\",type text},{\"Cases\",Int64.Type},{\"InvolvedCr\",Currency.Type},{\"RecoveredCr\",Currency.Type},{\"Status\",type text}},\"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "States",
+        "columns": [
+          {
+            "name": "FY",
+            "dataType": "string",
+            "isHidden": true,
+            "lineageTag": "09530193-982a-4c19-b1f1-83305b37ca5d",
+            "sourceColumn": "FY",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "State",
+            "dataType": "string",
+            "lineageTag": "751b8976-5393-413a-b5dc-c31788e94988",
+            "sourceColumn": "State",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Cases",
+            "dataType": "int64",
+            "lineageTag": "1563cdcb-b056-4988-bfcf-53ddff4bd864",
+            "sourceColumn": "Cases",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "InvolvedCr",
+            "dataType": "decimal",
+            "lineageTag": "5ed9553f-7bb5-4096-8084-39d519d0c9b6",
+            "sourceColumn": "InvolvedCr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RecoveredCr",
+            "dataType": "decimal",
+            "lineageTag": "e5fb53a1-1da9-4b14-af90-45e6c556877f",
+            "sourceColumn": "RecoveredCr",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Status",
+            "dataType": "string",
+            "lineageTag": "64a1dc37-6575-442d-9fb4-a63934e65caf",
+            "sourceColumn": "Status",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "17221d17-f54e-4c25-a0c6-ea8a1c89b331",
+        "measures": [
+          {
+            "name": "State involved",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('States'[InvolvedCr]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0.00",
+            "lineageTag": "b8452f90-47a5-47e2-83db-22cd2c500f9f"
+          },
+          {
+            "name": "State recovered",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('States'[RecoveredCr]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0.00",
+            "lineageTag": "e0a26eaf-2fca-40cb-a5a7-997d312761b6"
+          },
+          {
+            "name": "State cases",
+            "expression": "VAR y = [Report year] RETURN CALCULATE(SUM('States'[Cases]), 'Fiscal'[StartYear] = y)",
+            "formatString": "#,0",
+            "lineageTag": "8b988fc0-bcbf-431c-9258-2f645bacee5d"
+          },
+          {
+            "name": "State gap",
+            "expression": "[State involved]-[State recovered]",
+            "formatString": "#,0.00",
+            "lineageTag": "249ffc0c-f4d7-4b6d-93aa-e5097671bc71"
+          },
+          {
+            "name": "Recovery Rate",
+            "expression": "DIVIDE(SUM('States'[RecoveredCr]),SUM('States'[InvolvedCr]))",
+            "formatString": "0.00%",
+            "lineageTag": "35f957ac-81ca-49e9-82f2-4edc93875580"
+          },
+          {
+            "name": "Weighted rate",
+            "expression": "VAR y = [Report year] RETURN CALCULATE([Recovery Rate], 'Fiscal'[StartYear] = y)",
+            "formatString": "0.00%",
+            "lineageTag": "d04c3b04-226f-42aa-a5ef-9f3c4c49a553"
+          },
+          {
+            "name": "State rank",
+            "expression": "IF(NOT ISBLANK([State involved]),RANKX(ALLSELECTED('States'[State]),[State involved],,DESC,Dense))",
+            "formatString": "#,0",
+            "lineageTag": "f82fd428-6e48-4102-a8ca-dc55cdc1d19e"
+          },
+          {
+            "name": "Extra recovery",
+            "expression": [
+              "VAR TargetRate = MAX ( 'PeerBenchmark'[Rate] )",
+              "VAR Exposure = [State involved]",
+              "VAR Collected = [State recovered]",
+              "RETURN IF ( [Report year] = 2025 && NOT ISBLANK ( Exposure )",
+              "    && NOT ISBLANK ( Collected ) && NOT ISBLANK ( TargetRate ),",
+              "    [Gap share] * MAX ( 0, Exposure * TargetRate - Collected ) )"
+            ],
+            "formatString": "#,0.00",
+            "lineageTag": "be358321-49f1-40e9-8f0a-4db75e30ab46"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "States",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Rows = Csv.Document(if ProjectRoot = \"\" then Binary.FromText(\"cmVwb3J0X2Z5LHN0YXRlX3V0LGNhc2VzLGludm9sdmVkX2NyLHJlY292ZXJlZF9jcixzdGF0dXMNCjIwMjMtMjQsTkNUIG9mIERlbGhpLDY4NjkxLDIxMjUuMzMwMDAwLDEzNi44MjAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsVGVsYW5nYW5hLDc2MzAsMTkyNS4wMzAwMDAsMzYuMzAwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LE1haGFyYXNodHJhLDc5ODQ3LDEzNjMuNTYwMDAwLDEwMy44NjAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsVGFtaWwgTmFkdSwyNDYzNiwxMTkwLjU2MDAwMCw1My40NDAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsR3VqYXJhdCwxMDkzNSw5ODYuMjEwMDAwLDcuMzYwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LFV0dGFyIFByYWRlc2gsMTY1NzMsOTUyLjUwMDAwMCw1OS4wNTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsV2VzdCBCZW5nYWwsMTExMDEsNDgyLjU0MDAwMCw3LjA2MDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxLYXJuYXRha2EsMTMwMjUsMzgwLjM5MDAwMCwyMy43MTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsQ2hhbmRpZ2FyaCwxMzAxLDI3OS4xNjAwMDAsMy4wNDAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsUmFqYXN0aGFuLDEwNjkzLDI3Ni40MjAwMDAsOC42ODAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsSGFyeWFuYSw1NTUzNywyNTIuODYwMDAwLDYuODcwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LE1hZGh5YSBQcmFkZXNoLDY2OTcsMjUwLjQyMDAwMCwxMS41OTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsUHVuamFiLDQwNjcsMjM5LjMwMDAwMCwzLjY3MDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxLZXJhbGEsMTUyNTAsMjM4LjA5MDAwMCwzLjEzMDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxBbmRocmEgUHJhZGVzaCwzODY0LDE3NC4wODAwMDAsOC45MTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsQ2hoYXR0aXNnYXJoLDE3ODcsMTI1LjIzMDAwMCwzLjg4MDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxPZGlzaGEsMjI0NCw4My4yMDAwMDAsNC4xOTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsQmloYXIsNDcyMSw2OC42NTAwMDAsNC4zNzAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsSmhhcmtoYW5kLDE0NDYsNjEuOTYwMDAwLDMuNzkwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LEphbW11IGFuZCBLYXNobWlyLDQ2Nyw0Ny41NTAwMDAsMy4yMzAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsSGltYWNoYWwgUHJhZGVzaCw4MzEsNDYuOTkwMDAwLDAuODIwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LFV0dGFyYWtoYW5kLDE0NjksMzcuMzQwMDAwLDMuMDAwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LEFzc2FtLDE1MjksMjcuNzkwMDAwLDEuMDUwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LEdvYSwzNDYsMjQuMDkwMDAwLDAuMTUwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LE1pem9yYW0sMjAsNC45MjAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsVHJpcHVyYSwyNjAsMy44OTAwMDAsMC42NDAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsTWFuaXB1ciw3NSwzLjA1MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxNZWdoYWxheWEsOTQsMS45NjAwMDAsMC4wMTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsUHVkdWNoZXJyeSwyNTIsMS45NjAwMDAsMC40NzAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsTmFnYWxhbmQsMzgsMS40NTAwMDAsMC4yMTAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsU2lra2ltLDg0LDEuMTMwMDAwLDAuMDIwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LERhZHJhIGFuZCBOYWdhciBIYXZlbGkgYW5kIERhbWFuICYgRGl1LDE2MiwxLjA0MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxBcnVuYWNoYWwgUHJhZGVzaCw0MiwwLjU1MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyMy0yNCxBbmRhbWFuIGFuZCBOaWNvYmFyIElzbGFuZHMsMzksMC4zNjAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCjIwMjMtMjQsTGFkYWtoLDE4LDAuMDcwMDAwLDAuMDAwMDAwLHJlcG9ydGVkDQoyMDIzLTI0LExha3NoYWR3ZWVwLCwsLG1pc3NpbmcNCjIwMjQtMjUsTkNUIG9mIERlbGhpLDE1NTc5LDg4NTUuOTEwMDAwLDEzNC4yNzAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsTWFoYXJhc2h0cmEsMzYzNDIsNjc2OS44NDAwMDAsNTcuNjUwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LFdlc3QgQmVuZ2FsLDY2ODEsNDM0Ny4xNTAwMDAsOTMyLjQ5MDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxNYWRoeWEgUHJhZGVzaCwyNDg4LDEzNjguMTMwMDAwLDcuNDIwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LFRlbGFuZ2FuYSwzMjM3LDEzNTEuMjYwMDAwLDEzLjc0MDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxHdWphcmF0LDQ5MzEsMTI4NS44NjAwMDAsMzkuOTYwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LFB1bmphYiwxODg5LDExMjkuMDEwMDAwLDEwLjIyMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxLYXJuYXRha2EsNTgwOCwxMDQ4LjQ3MDAwMCwyMS45ODAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsVGFtaWwgTmFkdSw0MzYwNCwxMDAwLjIyMDAwMCw3Mi4wMjAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsVXR0YXIgUHJhZGVzaCw3MTk0LDk5MS44ODAwMDAsMzkuMjMwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LEFuZGhyYSBQcmFkZXNoLDI0MzYsOTE1LjY4MDAwMCwxNS4xMzAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsSGFyeWFuYSwyNTM1OSw2MjkuMzcwMDAwLDYuOTgwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LE9kaXNoYSwxOTAyLDQ3OS44MjAwMDAsMjcuMTIwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LENoYW5kaWdhcmgsNDMwLDM3OS4wNDAwMDAsMTguMTAwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LFJhamFzdGhhbiw3MzQwLDMwMC4wMDAwMDAsMTUuMTEwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LEtlcmFsYSw1NTM2LDIyNC43NzAwMDAsNi42NTAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsQXNzYW0sMTIyOCw4Ni41NjAwMDAsNC44NTAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsSmFtbXUgYW5kIEthc2htaXIsMjk4LDgxLjI3MDAwMCwyLjY1MDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxDaGhhdHRpc2dhcmgsNzA0LDY1LjE5MDAwMCwzLjQ2MDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxKaGFya2hhbmQsOTI4LDYyLjI3MDAwMCwzLjE3MDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxVdHRhcmFraGFuZCw2ODksNTkuNjcwMDAwLDAuODcwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LEhpbWFjaGFsIFByYWRlc2gsMzYwLDU0LjgxMDAwMCwxLjQzMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxCaWhhciwyNjMzLDUzLjYwMDAwMCwzLjUyMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxUcmlwdXJhLDEyNyw2LjY0MDAwMCwwLjE0MDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxHb2EsMTM0LDUuNTMwMDAwLDAuMDMwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LE1hbmlwdXIsNjIsMy41MDAwMDAsMC4wNzAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsTWVnaGFsYXlhLDQyLDIuNjEwMDAwLDAuMDAwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LFB1ZHVjaGVycnksMTM2LDEuODYwMDAwLDAuMDMwMDAwLHJlcG9ydGVkDQoyMDI0LTI1LFNpa2tpbSwzMSwxLjI5MDAwMCwwLjcyMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxEYWRyYSBhbmQgTmFnYXIgSGF2ZWxpIGFuZCBEYW1hbiAmIERpdSw4MiwwLjQyMDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxBcnVuYWNoYWwgUHJhZGVzaCwxNiwwLjM1MDAwMCwwLjAzMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxNaXpvcmFtLDgsMC4yODAwMDAsMC4yNTAwMDAscmVwb3J0ZWQNCjIwMjQtMjUsTGFrc2hhZHdlZXAsMSwwLjE1MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxOYWdhbGFuZCwyMSwwLjA4MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxBbmRhbWFuIGFuZCBOaWNvYmFyIElzbGFuZHMsNiwwLjA1MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNC0yNSxMYWRha2gsMTMsMC4wMzAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsTWFoYXJhc2h0cmEsNDM0MywyNDE2NC40OTAwMDAsNzkzLjY3MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixXZXN0IEJlbmdhbCwxMjg5LDU0NzkuODkwMDAwLDcyMy40NzAwMDAsc3BhY2luZ19jb3JyZWN0ZWQNCjIwMjUtMjYsTkNUIG9mIERlbGhpLDExNzUsNTQxNS4zNzAwMDAsNzA1LjgzMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixUZWxhbmdhbmEsNjM4LDE5OTkuMzMwMDAwLDI0LjE5MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixUYW1pbCBOYWR1LDEzMzAsMTk5NS40NTAwMDAsMjQyLjI2MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixLYXJuYXRha2EsMTg1MSwxNDg3LjA5MDAwMCwyMC44OTAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsQ2hhbmRpZ2FyaCwxMDYsMTQ0MC4zOTAwMDAsMTIxLjU1MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixHdWphcmF0LDgyNiwxNDM1LjYwMDAwMCw0OS4yNjAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsUHVuamFiLDYwMCw4ODUuNjEwMDAwLDU1LjA4MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixVdHRhciBQcmFkZXNoLDE0NzgsNzU1LjI4MDAwMCwyNy4xMzAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsSGFyeWFuYSwzNDgyLDQ1NC4xNzAwMDAsNTAuNTAwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LEtlcmFsYSw2OTgsNDQ1LjA4MDAwMCwxMS4wMTAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsTWFkaHlhIFByYWRlc2gsODkwLDQxMi44NDAwMDAsMTAuMDAwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LEFuZGhyYSBQcmFkZXNoLDUyMiwzNzEuOTYwMDAwLDguNDMwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LFJhamFzdGhhbiw5MTQsMjI3LjEzMDAwMCwxMC45ODAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsQ2hoYXR0aXNnYXJoLDIwNywyMTUuMjMwMDAwLDEwLjc4MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixKYW1tdSBhbmQgS2FzaG1pciwxMDMsMTkzLjQ5MDAwMCw2LjkyMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixBc3NhbSw4MTksMTA3LjY2MDAwMCw2LjkzMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixKaGFya2hhbmQsMjUyLDk3LjAwMDAwMCwwLjY3MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixVdHRhcmFraGFuZCwxOTMsNzEuNTUwMDAwLDMuNDEwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LEJpaGFyLDUzNyw3MC40NzAwMDAsNS41NTAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsT2Rpc2hhLDgxNSw2Ny43NDAwMDAsNS43MjAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsSGltYWNoYWwgUHJhZGVzaCw0MywyNS40MzAwMDAsOS4zMjAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsVHJpcHVyYSwzNiwyMC43MDAwMDAsMS4wNTAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsTWVnaGFsYXlhLDY5LDEyLjkzMDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixHb2EsMzAsMTIuMDkwMDAwLDAuNjkwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LFNpa2tpbSw3LDQuMjQwMDAwLDAuMzIwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LFB1ZHVjaGVycnksMjcsMi43NjAwMDAsMC4wMjAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsQXJ1bmFjaGFsIFByYWRlc2gsNywxLjE3MDAwMCwwLjAwMDAwMCxyZXBvcnRlZA0KMjAyNS0yNixNYW5pcHVyLDM1LDAuNzYwMDAwLDAuMTkwMDAwLHJlcG9ydGVkDQoyMDI1LTI2LE5hZ2FsYW5kLDcsMC4yNjAwMDAsMC4wMzAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsRGFkcmEgYW5kIE5hZ2FyIEhhdmVsaSBhbmQgRGFtYW4gJiBEaXUsNiwwLjA0MDAwMCwwLjA0MDAwMCxyZXBvcnRlZA0KMjAyNS0yNixNaXpvcmFtLDcsMC4wMTAwMDAsMC4wMTAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsQW5kYW1hbiBhbmQgTmljb2JhciBJc2xhbmRzLDEsMC4wMDAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsTGFkYWtoLDgsMC4wMDAwMDAsMC4wMDAwMDAscmVwb3J0ZWQNCjIwMjUtMjYsTGFrc2hhZHdlZXAsLCwsbWlzc2luZw0K\", BinaryEncoding.Base64) else File.Contents(ProjectRoot & \"/data/clean/india_states.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars=true]),",
+                "    Labels = Table.RenameColumns(Headers,{{\"report_fy\",\"FY\"},{\"state_ut\",\"State\"},{\"cases\",\"Cases\"},{\"involved_cr\",\"InvolvedCr\"},{\"recovered_cr\",\"RecoveredCr\"},{\"status\",\"Status\"}}),",
+                "    Typed = Table.TransformColumnTypes(Labels,{{\"FY\",type text},{\"State\",type text},{\"Cases\",Int64.Type},{\"InvolvedCr\",Currency.Type},{\"RecoveredCr\",Currency.Type},{\"Status\",type text}},\"en-US\")",
+                "in",
+                "    Typed"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Rules",
+        "columns": [
+          {
+            "name": "Period",
+            "dataType": "string",
+            "lineageTag": "fc51ca48-c6fd-426a-9ecd-3507bf1af3a1",
+            "sourceColumn": "Period",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Rule",
+            "dataType": "string",
+            "lineageTag": "c4933b87-cff4-43e2-9440-8d44ac93a450",
+            "sourceColumn": "Rule",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Alerts",
+            "dataType": "int64",
+            "lineageTag": "0290afa0-d901-429c-9c99-b5b3e47c0d5d",
+            "sourceColumn": "Alerts",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Caught",
+            "dataType": "int64",
+            "lineageTag": "cd65270e-f6d8-4f65-9bee-689f4c974f89",
+            "sourceColumn": "Caught",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "FalseAlerts",
+            "dataType": "int64",
+            "lineageTag": "74b5d33e-7768-4a55-b924-b3a80734810e",
+            "sourceColumn": "FalseAlerts",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Missed",
+            "dataType": "int64",
+            "lineageTag": "297df88e-29f1-4435-b8d7-f28a921197b1",
+            "sourceColumn": "Missed",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "PrecisionPct",
+            "dataType": "double",
+            "lineageTag": "ca98ddeb-5ce8-4683-a0ed-6711f66fd89f",
+            "sourceColumn": "PrecisionPct",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "RecallPct",
+            "dataType": "double",
+            "lineageTag": "726ed3dd-bc6f-4901-a44d-b704573653e9",
+            "sourceColumn": "RecallPct",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Daily",
+            "dataType": "double",
+            "lineageTag": "cf8965c9-7768-490e-8995-4bd4ee865ee5",
+            "sourceColumn": "Daily",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "AmountCaught",
+            "dataType": "decimal",
+            "lineageTag": "47231ebc-8aa2-4dbb-b689-6e59b782abb9",
+            "sourceColumn": "AmountCaught",
+            "summarizeBy": "none"
+          }
+        ],
+        "lineageTag": "1573c5b9-bb77-44b0-9b77-1c9ab482f034",
+        "measures": [
+          {
+            "name": "Workload",
+            "expression": "SELECTEDVALUE('Rules'[Alerts])",
+            "formatString": "#,0",
+            "lineageTag": "40f87e07-52dd-4989-9fb2-3a0ec1655f31"
+          },
+          {
+            "name": "Detected",
+            "expression": "SELECTEDVALUE('Rules'[Caught])",
+            "formatString": "#,0",
+            "lineageTag": "5e71827f-6877-4944-9c4e-ced3cb254099"
+          },
+          {
+            "name": "False alarms",
+            "expression": "SELECTEDVALUE('Rules'[FalseAlerts])",
+            "formatString": "#,0",
+            "lineageTag": "2dec971b-12fb-4576-aa92-73f4acb7306c"
+          },
+          {
+            "name": "Misses",
+            "expression": "SELECTEDVALUE('Rules'[Missed])",
+            "formatString": "#,0",
+            "lineageTag": "fef43e1e-5593-4710-84f3-cc0d81b40902"
+          },
+          {
+            "name": "Alerts per day",
+            "expression": "SELECTEDVALUE('Rules'[Daily])",
+            "formatString": "#,0",
+            "lineageTag": "30cc96e4-8fc4-4654-acef-a1df862934a9"
+          },
+          {
+            "name": "Precision",
+            "expression": "DIVIDE([Detected],[Workload])",
+            "formatString": "0.00%",
+            "lineageTag": "cfc233d3-3b8e-4ea6-9d91-b61e48037914"
+          },
+          {
+            "name": "Recall",
+            "expression": "DIVIDE([Detected],[Detected]+[Misses])",
+            "formatString": "0.00%",
+            "lineageTag": "fe7c1d48-80d5-4837-b104-c7d0926ce2d9"
+          },
+          {
+            "name": "Test frauds",
+            "expression": "MAXX('Rules','Rules'[Caught]+'Rules'[Missed])",
+            "formatString": "#,0",
+            "lineageTag": "cec01d18-ef08-4169-b9cd-d1cb907d4ed9"
+          },
+          {
+            "name": "Best precision",
+            "expression": "MAXX(VALUES('Rules'[Rule]),[Precision])",
+            "formatString": "0.00%",
+            "lineageTag": "57ed16e8-68d4-442f-aeb2-3827a42d8992"
+          },
+          {
+            "name": "Best recall",
+            "expression": "MAXX(VALUES('Rules'[Rule]),[Recall])",
+            "formatString": "0.00%",
+            "lineageTag": "3f06ed1c-d1c3-47a7-bbf1-d752f4adfa66"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Rules",
+            "mode": "import",
+            "source": {
+              "expression": [
+                "let",
+                "    Rows = Csv.Document(if ProjectRoot = \"\" then Binary.FromText(\"cGVyaW9kLHJ1bGUsYWxlcnRzLGNhdWdodCxmYWxzZV9hbGVydHMsbWlzc2VkLHByZWNpc2lvbl9wY3QscmVjYWxsX3BjdCxhbGVydHNfZGF5LGZsYWdnZWRfYW1vdW50X2NhdWdodA0KZGV2ZWxvcG1lbnQsUjEgYmVsb3cgMSw4MjQxLDI4LDgyMTMsMjUzLDAuMzM5NzY1LDkuOTY0NDEzLDgyNDEuMDAwMDAwLDExLjUxMDAwMA0KZGV2ZWxvcG1lbnQsUjIgZXhhY3RseSAxLDcyMDEsODMsNzExOCwxOTgsMS4xNTI2MTgsMjkuNTM3MzY3LDcyMDEuMDAwMDAwLDgzLjAwMDAwMA0KZGV2ZWxvcG1lbnQsUjMgNTAwKyw0OTgyLDE4LDQ5NjQsMjYzLDAuMzYxMzAxLDYuNDA1Njk0LDQ5ODIuMDAwMDAwLDE1NzgzLjkzMDAwMA0KZGV2ZWxvcG1lbnQsUjQgaG91cnMgMC01LDEyMzQwLDU1LDEyMjg1LDIyNiwwLjQ0NTcwNSwxOS41NzI5NTQsMTIzNDAuMDAwMDAwLDUwODQuNjkwMDAwDQpkZXZlbG9wbWVudCxSNSBob3VycyAwLTUgJiA8PTEsMTQxNSw0MSwxMzc0LDI0MCwyLjg5NzUyNywxNC41OTA3NDcsMTQxNS4wMDAwMDAsMzkuMDAwMDAwDQpkZXZlbG9wbWVudCxTNCBibG9jayBob3VycyAwLTUsMTIzNDAsNTUsMTIyODUsMjI2LDAuNDQ1NzA1LDE5LjU3Mjk1NCwxMjM0MC4wMDAwMDAsNTA4NC42OTAwMDANCmRldmVsb3BtZW50LFM1IGJsb2NrIDAtNSAmIDw9MSwxNDE1LDQxLDEzNzQsMjQwLDIuODk3NTI3LDE0LjU5MDc0NywxNDE1LjAwMDAwMCwzOS4wMDAwMDANCmxhdGVyLFIxIGJlbG93IDEsODU2Myw0MCw4NTIzLDE3MSwwLjQ2NzEyNiwxOC45NTczNDYsODU2My42OTM4MTgsMTUuMDUwMDAwDQpsYXRlcixSMiBleGFjdGx5IDEsNjQ4NywzMCw2NDU3LDE4MSwwLjQ2MjQ2MywxNC4yMTgwMDksNjQ4Ny41MjU2MTAsMzAuMDAwMDAwDQpsYXRlcixSMyA1MDArLDQ1MTAsMTcsNDQ5MywxOTQsMC4zNzY5NDAsOC4wNTY4NzIsNDUxMC4zNjU0MjMsMTU0MTAuOTcwMDAwDQpsYXRlcixSNCBob3VycyAwLTUsMCwwLDAsMjExLCwwLjAwMDAwMCwwLjAwMDAwMCwwLjAwMDAwMA0KbGF0ZXIsUjUgaG91cnMgMC01ICYgPD0xLDAsMCwwLDIxMSwsMC4wMDAwMDAsMC4wMDAwMDAsMC4wMDAwMDANCmxhdGVyLFM0IGJsb2NrIGhvdXJzIDAtNSwxMTU5NCw2OSwxMTUyNSwxNDIsMC41OTUxMzUsMzIuNzAxNDIyLDExNTk0LjkzOTQwNSw1NzMxLjQ2MDAwMA0KbGF0ZXIsUzUgYmxvY2sgMC01ICYgPD0xLDExNDYsMjIsMTEyNCwxODksMS45MTk3MjEsMTAuNDI2NTQwLDExNDYuMDkyODU1LDE1LjcwMDAwMA0KbGF0ZXJfZXhjbHVkaW5nX3JlcGVhdHMsUjEgYmVsb3cgMSw4NTM5LDQwLDg0OTksMTYxLDAuNDY4NDM5LDE5LjkwMDQ5OCw4NTM5LjY5MTg3MywxNS4wNTAwMDANCmxhdGVyX2V4Y2x1ZGluZ19yZXBlYXRzLFIyIGV4YWN0bHkgMSw2NDI3LDI3LDY0MDAsMTc0LDAuNDIwMTAzLDEzLjQzMjgzNiw2NDI3LjUyMDc0OCwyNy4wMDAwMDANCmxhdGVyX2V4Y2x1ZGluZ19yZXBlYXRzLFIzIDUwMCssNDQ5NCwxNyw0NDc3LDE4NCwwLjM3ODI4Miw4LjQ1NzcxMSw0NDk0LjM2NDEyNywxNTQxMC45NzAwMDANCmxhdGVyX2V4Y2x1ZGluZ19yZXBlYXRzLFI0IGhvdXJzIDAtNSwwLDAsMCwyMDEsLDAuMDAwMDAwLDAuMDAwMDAwLDAuMDAwMDAwDQpsYXRlcl9leGNsdWRpbmdfcmVwZWF0cyxSNSBob3VycyAwLTUgJiA8PTEsMCwwLDAsMjAxLCwwLjAwMDAwMCwwLjAwMDAwMCwwLjAwMDAwMA0KbGF0ZXJfZXhjbHVkaW5nX3JlcGVhdHMsUzQgYmxvY2sgaG91cnMgMC01LDExNTQ2LDYwLDExNDg2LDE0MSwwLjUxOTY2MCwyOS44NTA3NDYsMTE1NDYuOTM1NTE2LDQ5NjYuNjQwMDAwDQpsYXRlcl9leGNsdWRpbmdfcmVwZWF0cyxTNSBibG9jayAwLTUgJiA8PTEsMTEzOCwxOSwxMTE5LDE4MiwxLjY2OTU5Niw5LjQ1MjczNiwxMTM4LjA5MjIwNywxMi43MDAwMDANCg==\", BinaryEncoding.Base64) else File.Contents(ProjectRoot & \"/docs/phase5/rules.csv\"), [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars=true]),",
+                "    Labels = Table.RenameColumns(Headers,{{\"period\",\"Period\"},{\"rule\",\"Rule\"},{\"alerts\",\"Alerts\"},{\"caught\",\"Caught\"},{\"false_alerts\",\"FalseAlerts\"},{\"missed\",\"Missed\"},{\"precision_pct\",\"PrecisionPct\"},{\"recall_pct\",\"RecallPct\"},{\"alerts_day\",\"Daily\"},{\"flagged_amount_caught\",\"AmountCaught\"}}),",
+                "    Typed = Table.TransformColumnTypes(Labels,{{\"Period\",type text},{\"Rule\",type text},{\"Alerts\",Int64.Type},{\"Caught\",Int64.Type},{\"FalseAlerts\",Int64.Type},{\"Missed\",Int64.Type},{\"PrecisionPct\",type number},{\"RecallPct\",type number},{\"Daily\",type number},{\"AmountCaught\",Currency.Type}},\"en-US\")",
+                "in",
+                "    Table.SelectRows(Typed, each [Period]=\"later\")"
+              ],
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "name": "Scenario",
+        "columns": [
+          {
+            "name": "Gap closed",
+            "dataType": "int64",
+            "extendedProperties": [
+              {
+                "name": "ParameterMetadata",
+                "type": "json",
+                "value": {
+                  "version": 0
+                }
+              }
+            ],
+            "isNameInferred": false,
+            "lineageTag": "249d31fb-8553-498a-86b9-219ae0047c48",
+            "sourceColumn": "[Value]",
+            "summarizeBy": "none",
+            "type": "calculatedTableColumn"
+          }
+        ],
+        "lineageTag": "09f117f2-e3a0-4006-8977-bd0bd76d7bd5",
+        "measures": [
+          {
+            "name": "Gap share",
+            "expression": "DIVIDE(SELECTEDVALUE('Scenario'[Gap closed],50),100)",
+            "formatString": "0.00%",
+            "lineageTag": "d6d72a9d-6e29-4fef-82f7-e8688e795947"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Scenario",
+            "mode": "import",
+            "source": {
+              "expression": "GENERATESERIES(0, 100, 25)",
+              "type": "calculated"
+            }
+          }
+        ]
+      },
+      {
+        "name": "PeerBenchmark",
+        "isHidden": true,
+        "columns": [
+          {
+            "name": "Rate",
+            "type": "calculatedTableColumn",
+            "sourceColumn": "[Rate]",
+            "dataType": "double",
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "PeerBenchmark",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "VAR Eligible =",
+                "    FILTER (",
+                "        'States',",
+                "        'States'[FY] = \"2025-26\"",
+                "            && 'States'[InvolvedCr] > 0",
+                "            && NOT ISBLANK ( 'States'[RecoveredCr] )",
+                "            && NOT ( 'States'[State] IN {",
+                "                \"Andaman and Nicobar Islands\", \"Chandigarh\",",
+                "                \"Dadra and Nagar Haveli and Daman & Diu\", \"Jammu and Kashmir\",",
+                "                \"Ladakh\", \"Lakshadweep\", \"NCT of Delhi\", \"Puducherry\"",
+                "            } )",
+                "    )",
+                "VAR Peers = TOPN ( 5, Eligible, 'States'[InvolvedCr], DESC, 'States'[State], ASC )",
+                "RETURN",
+                "    ROW ( \"Rate\", IF ( COUNTROWS ( Peers ) = 5,",
+                "        MAXX ( Peers, DIVIDE ( 'States'[RecoveredCr], 'States'[InvolvedCr] ) ) ) )"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "expressions": [
+      {
+        "name": "ProjectRoot",
+        "kind": "m",
+        "expression": "\"\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=false]"
+      }
+    ]
+  }
+}

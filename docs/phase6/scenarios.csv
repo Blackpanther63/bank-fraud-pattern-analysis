@@ -1,0 +1,4 @@
+scope,scenario,gap_closed_pct,rate_pct,extra_cr,total_recovered_cr
+All reported states and UTs,Low,25.0000000000,7.8530620502,853.6128867413,3759.5128867413
+All reported states and UTs,Middle,50.0000000000,9.6361321363,1707.2257734827,4613.1257734827
+All reported states and UTs,High,100.0000000000,13.2022723084,3414.4515469654,6320.3515469654

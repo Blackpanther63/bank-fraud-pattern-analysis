@@ -1,0 +1,3 @@
+# Optional Windows executive brief renderer. Requires Segoe UI and Segoe UI Bold.
+reportlab==5.1.0
+Pillow==12.1.1

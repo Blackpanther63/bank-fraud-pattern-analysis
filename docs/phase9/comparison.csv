@@ -1,0 +1,12 @@
+Metric,Python,SQL,Excel,Power BI observed,Check
+RBI cases,10114.00,10114.00,10114.00,10114.00,PASS
+RBI involved (INR cr),48021.00,48021.00,48021.00,48021.00,PASS
+RBI mean (INR lakh),474.80,474.80,474.80,474.80,PASS
+RBI cases YoY (%),-57.36,-57.36,-57.36,-57.36,PASS
+States involved (INR cr),47873.21,47873.21,47873.21,47873.21,PASS
+States recovered (INR cr),2905.90,2905.90,2905.90,2905.90,PASS
+Weighted recovery (%),6.07,6.07,6.07,6.07,PASS
+50% scenario (INR cr),1707.23,1707.23,1707.23,1707.23,PASS
+Later frauds,211.00,211.00,211.00,211.00,PASS
+Best precision (%),1.92,1.92,1.92,1.92,PASS
+Best recall (%),32.70,32.70,32.70,32.70,PASS

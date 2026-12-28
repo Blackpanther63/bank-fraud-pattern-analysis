@@ -1,0 +1,17 @@
+EVALUATE
+ROW (
+    "FY", [Report year],
+    "Cases", [Reported cases],
+    "AmountCr", [Amount involved],
+    "MeanLakh", [Lakh per case],
+    "CasesYoY", [Cases YoY] * 100,
+    "StateCr", [State involved],
+    "RecoveredCr", [State recovered],
+    "RecoveryPct", [Weighted rate] * 100,
+    "ExtraCr", [Extra recovery],
+    "Frauds", [Test frauds],
+    "PrecisionPct", [Best precision] * 100,
+    "RecallPct", [Best recall] * 100,
+    "PeerPct", MAX ( 'PeerBenchmark'[Rate] ) * 100,
+    "ExportUTC", FORMAT ( UTCNOW(), "yyyy-MM-dd HH:mm:ss" )
+)
