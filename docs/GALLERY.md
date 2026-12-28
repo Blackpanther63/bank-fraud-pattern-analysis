@@ -2,7 +2,7 @@
 
 [Back to the project](../README.md) · [Power BI](#power-bi) · [Excel](#excel) · [SQL](#sql) · [Python](#python) · [Checks](#checks) · [Brief](#brief)
 
-Select any image to open the 2,560-pixel original. On a phone, open the original and zoom in to read individual rows.
+Select any image to open the full-size original. On a phone, open the original and zoom in to read individual rows.
 
 ## Power BI
 
@@ -109,6 +109,14 @@ The import selects elapsed seconds, amount and fraud label, then derives elapsed
 [![Power Query — The import selects elapsed seconds, amount and fraud label, then derives elapsed hours.](../images/gallery/power-query.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/gallery/power-query.png)
 
 ## SQL
+
+### MySQL Workbench
+
+[Query 3](../sql/03_business.sql#L14-L18) returned 30 rows. The editor, result grid and execution log are shown together.
+
+[![MySQL Workbench showing Query 3, ten FY 2025–26 results and the execution log confirming 30 rows returned](../images/mysql-workbench-query-03.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/mysql-workbench-query-03.png)
+
+### SQLite replays
 
 These are formatted query and result previews. The [12 MySQL queries](../sql/03_business.sql) were replayed in SQLite against local cleaned CSVs with equivalent input columns. Queries 6, 7 and 12 use decimal division and query 6 uses an integer cast for SQLite. The original MySQL scripts are unchanged. Longer results show the first ten rows. [MySQL workflow](PHASE4_SQL.md)
 

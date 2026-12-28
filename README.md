@@ -5,7 +5,7 @@
 India’s reported cases fell **57.36%** amid a reporting change, mostly in digital payments. In a separate European card test, the most precise alert rule missed **189 of 211 frauds**.
 
 ## Dashboard
-**Power BI dashboards and analysis** · [India](#fraud-in-india) · [State recovery](#state-and-recovery-view) · [Alert rules](#alert-rules) · [Excel](#excel) · [Power Query and DAX](#power-query-and-dax) · [SQL](#sql-example) · [Python](#python) · [All 34 previews](docs/GALLERY.md)
+**Power BI dashboards and analysis** · [India](#fraud-in-india) · [State recovery](#state-and-recovery-view) · [Alert rules](#alert-rules) · [Excel](#excel) · [Power Query and DAX](#power-query-and-dax) · [SQL](#sql-example) · [Python](#python) · [All 35 previews](docs/GALLERY.md)
 
 [Power BI project](powerbi/Fraud.pbip) · [Dashboard walkthrough](docs/PHASE8_POWERBI.md) · [Excel workbook](excel/Fraud_Management.xlsx) · [Executive summary](docs/phase9/Executive_summary.pdf)
 
@@ -111,8 +111,8 @@ FROM v_india WHERE series='india_types'
 ORDER BY report_fy DESC,involved_cr DESC;
 ```
 
-[![SQL query 3 and the first ten recovery results by category, including Advances at 6.84% and Others at 0.28%](images/gallery/sql-03.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/gallery/sql-03.png)<br>
-*SQLite replay of the MySQL query on cleaned data.* [All 12 queries and results](docs/GALLERY.md#sql)
+[![MySQL Workbench showing Query 3, ten FY 2025–26 results and the execution log confirming 30 rows returned](images/mysql-workbench-query-03.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/mysql-workbench-query-03.png)<br>
+*MySQL Workbench returned 30 rows. The first 10 show FY 2025–26, including 6.84% recovery for Advances and 0.28% for Others.* [All 12 queries and results](docs/GALLERY.md#sql)
 
 ## Python
 [![Executed Python notebook showing seven alert rules and the effect of excluding repeat transactions](images/gallery/notebook-05.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/gallery/notebook-05.png)<br>
