@@ -5,22 +5,23 @@
 India’s reported cases fell **57.36%** amid a reporting change, mostly in digital payments. In a separate European card test, the most precise alert rule missed **189 of 211 frauds**.
 
 ## Dashboard
+**[Open all 34 full-size previews](docs/GALLERY.md)** · [Power BI](docs/GALLERY.md#power-bi) · [Excel](docs/GALLERY.md#excel) · [SQL](docs/GALLERY.md#sql) · [Python](docs/GALLERY.md#python) · [Checks](docs/GALLERY.md#checks)
 
 [Power BI project](powerbi/Fraud.pbip) · [Dashboard walkthrough](docs/PHASE8_POWERBI.md) · [Excel workbook](excel/Fraud_Management.xlsx) · [Executive summary](docs/phase9/Executive_summary.pdf)
 
-![Power BI Fraud in India page showing 10,114 reports, ₹48,021 crore involved and a three-year RBI trend](images/dashboard-india.png)<br>
+[![Power BI Fraud in India page showing 10,114 reports, ₹48,021 crore involved and a three-year RBI trend](images/dashboard-india.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/dashboard-india.png)<br>
 *Fraud in India — Reported cases fell 57.36% in FY 2025–26 while the amount involved rose 46.39%.*
 
 <details>
 <summary>View state recovery, European alert rules and the Excel KPI summary</summary>
 
-![Power BI state and territory rankings with Maharashtra first by amount involved and a combined recovery rate of 6.07%](images/dashboard-state-recovery.png)<br>
+[![Power BI state and territory rankings with Maharashtra first by amount involved and a combined recovery rate of 6.07%](images/dashboard-state-recovery.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/dashboard-state-recovery.png)<br>
 *State and Recovery View — Closing half the gap to West Bengal’s rate would imply ₹1,707.23 crore in additional gross recovery before costs.*
 
-![Power BI comparison of seven rules on 211 European fraud labels, showing detections, false alerts, misses, precision and recall](images/dashboard-alert-rules.png)<br>
+[![Power BI comparison of seven rules on 211 European fraud labels, showing detections, false alerts, misses, precision and recall](images/dashboard-alert-rules.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/dashboard-alert-rules.png)<br>
 *Alert Rules — S5 had the highest precision at 1.92%, while S4 had the highest recall at 32.70%.*
 
-![Excel KPI Summary comparing three RBI reporting years and the state recovery scenario at 50% gap closure](images/excel-workbook.png)<br>
+[![Excel KPI Summary comparing three RBI reporting years and the state recovery scenario at 50% gap closure](images/excel-workbook.png)](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/excel-workbook.png)<br>
 *Excel workbook — The mean amount per reported case rose from ₹138.28 lakh to ₹474.80 lakh in FY 2025–26.*
 
 </details>
@@ -98,6 +99,8 @@ MySQL is a separate analysis path. Power BI uses embedded summaries by default. 
 
 ## SQL example
 
+[View all 12 queries with results](docs/GALLERY.md#sql) · [Open the recovery results at full size](https://raw.githubusercontent.com/Blackpanther63/bank-fraud-pattern-analysis/main/images/gallery/sql-03.png)
+
 [Query 3](sql/03_business.sql#L14-L18) calculates the percentage recovered for each fraud type and reporting year.
 
 ```sql
@@ -151,7 +154,7 @@ See [optional tools](docs/REBUILD.md) for local Power BI, MySQL and PDF instruct
 | `excel/` | Management workbook and reusable Power Query scripts |
 | `powerbi/` | Editable report, semantic model and KPI audit |
 | `docs/` | Source log, results, methodology and executive summary |
-| `images/` | Management brief preview |
+| `images/` | Full-size report pages, query results and notebook outputs |
 
 ## Challenges
 
