@@ -2,7 +2,7 @@
 
 Helps a small fraud team prioritize recovery reviews in India and assess the workload of card alerts on a separate European dataset.
 
-![Python](https://img.shields.io/badge/Python-3.14-3776AB) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1) ![Excel](https://img.shields.io/badge/Excel-Power_Query-217346) ![Power BI](https://img.shields.io/badge/Power_BI-DAX-F2C811)
+[![License MIT](https://img.shields.io/badge/License-MIT-217346)](LICENSE) ![Python](https://img.shields.io/badge/Python-3.14-3776AB) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1) ![Excel](https://img.shields.io/badge/Excel-Power_Query-217346) ![Power BI](https://img.shields.io/badge/Power_BI-DAX-F2C811)
 
 [Executive summary](docs/phase9/Executive_summary.pdf) · [Dashboard walkthrough](docs/PHASE8_POWERBI.md) · [11 KPI comparisons](docs/phase9/comparison.csv)
 
@@ -147,8 +147,10 @@ No credentials or environment file are required for the Python checks.
 
 Personal portfolio project built with AI assistance. My focus was testing time-based rules on later transactions.
 
-[TODO: Add author name and public contact or GitHub profile.]
+**Data Detective** · [@Blackpanther63 on GitHub](https://github.com/Blackpanther63) · [Ask a project question](https://github.com/Blackpanther63/bank-fraud-pattern-analysis/issues)
 
 ## License
 
-[TODO: Choose a code license and add a LICENSE file.] Third-party data has separate terms. The downloaded OpenML metadata did not establish redistribution rights. See the [source log](docs/SOURCE_LOG.md).
+The original project code and accompanying documentation are available under the [MIT License](LICENSE).
+
+Third-party datasets and source reports remain subject to their own terms. The downloaded OpenML metadata did not establish redistribution rights. See the [source log](docs/SOURCE_LOG.md).
