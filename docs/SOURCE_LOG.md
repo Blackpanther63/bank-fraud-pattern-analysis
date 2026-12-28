@@ -1,21 +1,16 @@
 # Source log
 
-Checked 2026-12-27. No local downloads. [X] marks an unverified value.
+## Coverage and caveats
 
-| Source | Coverage | Source file or page | Download date | Local file |
-|---|---|---|---|---|
-| [Finance Ministry Q2460, Hindi](https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/188/AU2460_33MVPU.pdf?source=lsapps#page=1) | FY 2023–24 to 2025–26 | AU2460_33MVPU.pdf | [X] | [X] |
-| [Finance Ministry Q2432](https://sansad.in/getFile/lsapps/loksabhaquestions/annex/188/AU2432_dgiqQb.pdf) | FY 2015–16 to 2025–26 | AU2432_dgiqQb.pdf | [X] | [X] |
-| [RBI Annual Report 2025–26, VI.2 and VI.3](https://rbi.org.in/scripts/AnnualReportPublications.aspx?Id=1466) | FY 2023–24 to 2025–26 | AnnualReportPublications.aspx?Id=1466 | [X] | [X] |
-| [OpenML 42397, ULB / Worldline](https://www.openml.org/search?id=42397&sort=runs&status=active&type=data) | September 2013, Europe | [X] | [X] | [X] |
+Both parliamentary replies are dated 3 August 2026. The initial web reader could only access the [indexed Hindi reply](https://sansad.in/getFile/lsapps/loksabhaquestions/qhindi/188/AU2460_33MVPU.pdf?source=lsapps#page=1). Use the English Q2460 annexes for category and state recovery. Q2432 includes its annex on page 3.
 
-Both parliamentary replies are dated 3 August 2026. The direct Q2460 request failed in the web reader. Its indexed Hindi text opened. Verify both annexes in the downloaded PDF before assuming state recovery exists. Q2432 opened with its annex. OpenML's indexed description matches 284,807 transactions and 492 frauds. Direct rendering requires JavaScript. Counts await file checks.
+The [OpenML dataset page](https://www.openml.org/search?id=42397&sort=runs&status=active&type=data) requires JavaScript. The file contains 284,807 transactions and 492 fraud labels. The downloaded metadata did not establish redistribution rights.
 
 No newer equivalent release was verified in the search. A later [Rajya Sabha reply](https://sansad.in/getFile/annex/271/AU2640_Atsxrg.pdf?source=pqars#page=3) covers public sector bank NPA recovery, a different measure. Retain the requested series and recheck coverage at download.
 
 ## Actual downloads | 2026-12-27
 
-All originals are in data/raw. These entries supersede the initial access notes.
+Originals are stored locally in `data/raw/` and excluded from Git.
 
 | Source | File | Coverage | Download date |
 |---|---|---|---|

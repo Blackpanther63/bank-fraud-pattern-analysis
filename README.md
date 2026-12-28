@@ -1,30 +1,62 @@
 # Bank Fraud Pattern Analysis
 
-Helps a small fraud team prioritize recovery reviews in India and assess the workload of card alerts on a separate European dataset.
+[![License MIT](https://img.shields.io/badge/License-MIT-217346)](LICENSE) ![Python](https://img.shields.io/badge/Python-3.14-3776AB) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1) ![Excel](https://img.shields.io/badge/Excel-Power_Query-217346) ![Power BI](https://img.shields.io/badge/Power_BI-DAX-F2C811) [![Portfolio checks](https://github.com/Blackpanther63/bank-fraud-pattern-analysis/actions/workflows/check.yml/badge.svg)](https://github.com/Blackpanther63/bank-fraud-pattern-analysis/actions/workflows/check.yml)
 
-[![License MIT](https://img.shields.io/badge/License-MIT-217346)](LICENSE) ![Python](https://img.shields.io/badge/Python-3.14-3776AB) ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1) ![Excel](https://img.shields.io/badge/Excel-Power_Query-217346) ![Power BI](https://img.shields.io/badge/Power_BI-DAX-F2C811)
+India’s reported cases fell **57.36%** amid a reporting change, mostly in digital payments. In a separate European card test, the most precise alert rule missed **189 of 211 frauds**.
 
-[Executive summary](docs/phase9/Executive_summary.pdf) · [Dashboard walkthrough](docs/PHASE8_POWERBI.md) · [11 KPI comparisons](docs/phase9/comparison.csv)
+## Dashboard
 
-**Try it in one command** — Extract the ZIP, open a terminal in the project folder and run `python docs/phase9/check.py` with Python 3.14. The check uses the standard library and bundled summaries.
+[Power BI project](powerbi/Fraud.pbip) · [Dashboard walkthrough](docs/PHASE8_POWERBI.md) · [Excel workbook](excel/Fraud_Management.xlsx) · [Executive summary](docs/phase9/Executive_summary.pdf)
 
-[Open the Excel workbook](excel/Fraud_Management.xlsx) · [Explore the Power BI project](powerbi/Fraud.pbip) · [Review the alert results](docs/phase5/rules.csv)
+![Power BI Fraud in India page showing 10,114 reports, ₹48,021 crore involved and a three-year RBI trend](images/dashboard-india.png)<br>
+*Fraud in India — Reported cases fell 57.36% in FY 2025–26 while the amount involved rose 46.39%.*
 
 <details>
-<summary>Preview the one-page management brief</summary>
+<summary>View state recovery, European alert rules and the Excel KPI summary</summary>
 
-![India recovery priorities and European alert results](images/09-summary.png)
+![Power BI state and territory rankings with Maharashtra first by amount involved and a combined recovery rate of 6.07%](images/dashboard-state-recovery.png)<br>
+*State and Recovery View — Closing half the gap to West Bengal’s rate would imply ₹1,707.23 crore in additional gross recovery before costs.*
+
+![Power BI comparison of seven rules on 211 European fraud labels, showing detections, false alerts, misses, precision and recall](images/dashboard-alert-rules.png)<br>
+*Alert Rules — S5 had the highest precision at 1.92%, while S4 had the highest recall at 32.70%.*
+
+![Excel KPI Summary comparing three RBI reporting years and the state recovery scenario at 50% gap closure](images/excel-workbook.png)<br>
+*Excel workbook — The mean amount per reported case rose from ₹138.28 lakh to ₹474.80 lakh in FY 2025–26.*
 
 </details>
 
-## The problem
+## Problem
 
-A small team has to decide which cases deserve attention and how many alerts it can review.
-In FY 2025–26, advances accounted for **84.33% of the gap between amounts involved and recovered** in India's fraud-type table.
-In the European test, the highest-precision variant caught **22 frauds but raised 1,124 false alerts**.
-The analysis supports reviewing large lending cases first and testing alert capacity before automating decisions.
+India and Europe answer different questions using separate datasets.
 
-## What you can do
+**India** — Which categories and states warrant investigation? RBI reports national trends. Lok Sabha Q2460 reports separate category and state aggregates. These cannot rank individual cases or identify the category mix within a state.
+
+**Europe** — How many fraud labels can simple rules catch, and how many alerts would a team have to review? The test uses a later period of European card transactions from September 2013.
+
+## Key findings
+
+### India · FY 2025–26
+1. **Reported cases fell from 23,722 to 10,114.** Card/Internet/Digital Payments accounted for 13,039 of the 13,608 decline. Excluding that category, reports fell about 5.5% (10,390 to 9,821). Payment reporting rules changed in July 2024. These figures cannot establish a fall in fraud incidence. [RBI breakdown](docs/phase5/rbi_mix.csv) · [Reporting rules](docs/CLEANING_LOG.md)
+2. **The amount involved rose 46.39% to ₹48,021 crore.** The RBI included 314 earlier cases classified afresh worth ₹30,199 crore. Removing them leaves ₹17,822 crore. A like-for-like comparison requires the same adjustment for FY 2024–25. [Annual totals](docs/phase5/rbi_trend.csv) · [RBI note](docs/phase5/README.md)
+3. **Others recovered 0.28%** of ₹6,136.98 crore. This warrants investigation. The [category table](docs/phase5/types.csv) gives no reason for the low rate.
+4. **Maharashtra accounted for 50.5%** of the [state and union territory total](docs/phase5/states.csv) and recovered 3.28%. Its large share makes it important for the combined rate. Differences in case mix and timing remain unknown.
+5. **Advances accounted for 84.33% of the recovery gap**, largely reflecting its 85.03% share of the amount involved. Its 6.84% recovery rate exceeded the weighted category rate of 6.07%. The large gap alone does not indicate underperformance. [Category figures](docs/phase5/types.csv)
+6. **Hypothetical additional gross recovery ranged from ₹853.61 to ₹3,414.45 crore before costs.** West Bengal had the highest recovery rate (13.20%) among the five largest states by amount involved. Closing 25% to 100% of the gap between the combined rate and that benchmark gives this range. The 50% case is **₹1,707.23 crore**. Feasibility is unknown. [Peer selection](docs/phase6/peers.csv) · [Scenarios](docs/phase6/scenarios.csv)
+
+### Europe · Later test period
+**S5 caught 22 of 211 frauds and missed 189.** It flagged amounts up to 1 in the first six hours of each elapsed 24-hour block. Its 1.92% precision was about 12.7 times the 0.1507% base rate among 140,021 transactions. Recall was 10.43%. S5 raised 1,146 alerts, including 1,124 false alerts, or about **52 alerts per fraud caught**. S5 is exploratory and unsuitable for automation on this evidence. [Rule results](docs/phase5/rules.csv) · [Test design](docs/phase5/README.md)
+
+**Consistency check** — [11 matching metrics](docs/phase9/comparison.csv) show agreement across Python, SQLite, saved Excel cells and a [Power BI export](powerbi/exports/default.tsv). Agreement cannot establish that the conclusions are correct.
+
+## Recommendations
+
+| Owner | What to check | Evidence |
+|---|---|---|
+| Reporting team | Reconcile the digital reporting change and identify reclassifications in both RBI years before interpreting trends. | Digital payments explain 13,039 fewer reports. Earlier cases account for ₹30,199 crore. |
+| Recovery team | Check the definition and timing of Others. Separately compare Maharashtra with peers on similar recovery periods and portfolios. | Others recovered 0.28% and Maharashtra 3.28%. Advances exceeded the category average. |
+| Fraud operations team | Test S5 on fresh local data with a daily review limit before considering automation. | S5 required about 52 alerts per hit and missed 189 frauds. |
+
+## Features
 
 - Compare reported cases, total amount and mean case size across three Indian reporting years.
 - Drill through from a reporting year to [state and recovery details](docs/PHASE8_POWERBI.md).
@@ -47,57 +79,46 @@ The analysis supports reviewing large lending cases first and testing alert capa
 ## Data flow
 
 ```mermaid
-flowchart TD
-  A["RBI HTML and Lok Sabha PDFs"] --> C["03_clean.ipynb"]
-  B["ULB card transactions from OpenML"] --> C
-  C --> I["Seven India CSVs"]
-  C --> E["European card CSV"]
-  I --> M["MySQL fact_india"]
-  E --> N["MySQL fact_card"]
-  I --> P["05_analysis.ipynb"]
-  E --> P
-  I --> S["06_impact.ipynb"]
-  I --> X["Excel management workbook"]
-  S -->|Peers| X
-  P -->|Rule results| X
-  P -->|Embedded summaries| D["Power BI report"]
-  I -->|Optional local refresh| D
-  P -->|Demo| Q["SQLite KPI audit"]
-  X -->|Saved cells| V["Four-way comparison"]
-  S --> V
-  P --> V
-  I -->|Full check| Q
-  E --> Q
-  D -->|DAX result TSV| V
-  Q --> V
+flowchart LR
+  A[Sources] --> B[Cleaning]
+  B --> C[CSVs]
+  C --> D[MySQL]
+  C --> E[Analysis]
+  E --> F[Excel]
+  E --> G[Power BI]
+  C --> F
+  C --> G
+  C --> H[KPI check]
+  E --> H
+  F --> H
+  G --> H
 ```
 
-India and Europe are analyzed separately. The reports read file exports directly. MySQL is a separate analysis path.
+MySQL is a separate analysis path. Power BI uses embedded summaries by default. The full check uses cleaned transactions.
 
-## Folder structure
+## SQL example
 
-| Folder | Contents |
-|---|---|
-| `data/` | Local originals and eight cleaned CSVs, excluded from Git |
-| `notebooks/` | Cleaning, trend analysis, alert tests and scenarios |
-| `sql/` | Loader generator, schema, business queries and dashboard SQL |
-| `excel/` | Management workbook and reusable Power Query scripts |
-| `powerbi/` | Editable report, semantic model and KPI audit |
-| `docs/` | Source log, results, methodology and executive summary |
-| `images/` | Management brief preview |
+[Query 3](sql/03_business.sql#L14-L18) calculates the percentage recovered for each fraud type and reporting year.
+
+```sql
+SELECT report_fy,member_name,recovered_cr,involved_cr,
+ ROUND(100*recovered_cr/NULLIF(involved_cr,0),2) AS recovery_pct
+FROM v_india WHERE series='india_types'
+ORDER BY report_fy DESC,involved_cr DESC;
+```
 
 ## Setup
 
-### Run the demo offline
-
-Download and extract the whole project. Run these commands from the folder containing this README with Python 3.14. No package installation, database server or Office sign-in is needed.
+The demo was tested on Python 3.13 and 3.14. Clone with Git or extract the ZIP and run the Python commands from the repository root. After download, no network, package installation or Office sign-in is required.
 
 ```sh
+git clone https://github.com/Blackpanther63/bank-fraud-pattern-analysis.git
+cd bank-fraud-pattern-analysis
 python docs/phase9/check.py
 python -m unittest discover -s tests -v
 ```
 
-Expect **11 matching metrics** in [comparison.csv](docs/phase9/comparison.csv). Python reads published summaries, SQLite recalculates metrics from aggregate counts, and the check compares both with saved Excel cells and a [Power BI query result](powerbi/exports/default.tsv). It also checks the peer rate against SQL. The offline check cannot see unsaved desktop changes.
+The check reads saved results. Refresh and export again to include desktop changes.
 
 ### Explore the dashboards
 
@@ -118,36 +139,55 @@ python -X utf8 rebuild.py
 
 [rebuild.py](rebuild.py) runs notebooks 03, 05 and 06, recounts the later alerts and runs `python docs/phase9/check.py --full`. This mode recalculates the seven rule results from **284,807** cleaned transactions. The reference data contains 140,021 later transactions and 211 fraud labels.
 
-### Optional tools
+See [optional tools](docs/REBUILD.md) for local Power BI, MySQL and PDF instructions.
 
-- Run `python powerbi/build.py LocalReview --local` after the rebuild to generate a separate Power BI project linked to local files. Use a new name each time. Keep these copies private because they contain the local folder path.
-- Run `python sql/build_load.py` after the rebuild for the [MySQL 8 workflow](docs/PHASE4_SQL.md). Load only into a fresh instance.
-- To render the existing brief on Windows with Segoe UI, run `python -m pip install -r requirements-reports.txt` and `python docs/phase9/brief.py`. This recreates the published PDF using fixed editorial text.
+## Folder structure
 
-## Environment variables
+| Folder | Contents |
+|---|---|
+| `data/` | Local originals and eight cleaned CSVs, excluded from Git |
+| `notebooks/` | Cleaning, trend analysis, alert tests and scenarios |
+| `sql/` | Loader generator, schema, business queries and dashboard SQL |
+| `excel/` | Management workbook and reusable Power Query scripts |
+| `powerbi/` | Editable report, semantic model and KPI audit |
+| `docs/` | Source log, results, methodology and executive summary |
+| `images/` | Management brief preview |
 
-No credentials or environment file are required for the Python checks.
+## Challenges
 
-| Name | Purpose | Example |
-|---|---|---|
-| `OPENBLAS_NUM_THREADS` | Set inside the impact notebook to limit memory use | `1` |
+- **Time rules expired.** Two rules covered only the first six elapsed hours, so they could never fire in the later test. The analysis retains their zero counts and evaluates recurring windows separately. [See all results](docs/phase5/README.md).
+- **Annual totals disagreed.** The analysis separates type and state figures, records the gaps and preserves missing values. [Cleaning log](docs/CLEANING_LOG.md)
+- **Repeated transactions lacked IDs.** The analysis flags 1,081 exact repeats across 31 fields. Excluding repeats reduced later fraud labels from 211 to 201.
 
-## Challenges and solutions
+## Limitations
 
-- **Time rules expired.** Two rules covered only the first six elapsed hours, so they could never fire in the later test. I kept their zero counts and evaluated recurring windows separately. [See all results](docs/phase5/README.md).
-- **Annual totals disagreed.** I kept type and state figures separate, recorded the gaps and preserved missing values. [Cleaning log](docs/CLEANING_LOG.md)
-- **Repeated transactions lacked IDs.** I flagged 1,081 exact repeats across 31 fields. Excluding repeats reduced later fraud labels from 211 to 201.
+- RBI counts reports by fiscal year. Its annual tables cover amounts of ₹1 lakh or more. The reporting year can differ from the incident year.
+- Q2460 type totals exceed state totals by ₹36.84 crore in FY 2025–26. Keep their denominators separate. The recovery gap is the amount involved less reported recoveries. It can change over time and is not a realized loss.
+- European elapsed seconds do not identify local clock time. Rules overlap, so adding their alert counts would double-count some transactions. This sample cannot establish performance in India.
 
 ## Future improvements
 
 - Validate scenarios against actual collection costs and timing.
 - Test frozen rules on fresh local data under a daily review limit. The European sample covers September 2013 and cannot establish performance in India.
+- Check the FY 2024–25 RBI report for cases classified afresh.
+- Compare the rules with a simple logistic regression baseline.
+- Add a review cost per alert to the workload analysis.
 
-## Author and contact
+## Author
 
-Personal portfolio project built with AI assistance. My focus was testing time-based rules on later transactions.
+**Amar Das**
+[LinkedIn](https://www.linkedin.com/in/amar-das-29a81726b/) · [Email](mailto:amardas95081@gmail.com) · [GitHub](https://github.com/Blackpanther63)
 
-**Data Detective** · [@Blackpanther63 on GitHub](https://github.com/Blackpanther63) · [Ask a project question](https://github.com/Blackpanther63/bank-fraud-pattern-analysis/issues)
+[Ask a project question](https://github.com/Blackpanther63/bank-fraud-pattern-analysis/issues)
+
+**Decisions I made**
+
+- I chose bank fraud, the business questions, real public data and the combination of Python, SQL, Excel and Power BI.
+- I kept India and Europe separate, kept type and state totals separate and preserved missing values.
+- I flagged the 1,081 repeated transactions without deleting them and tested alert rules on a later period.
+- I limited the recovery comparison to the five largest states by amount involved.
+
+**AI assistance** — AI helped with code, documentation and checking the calculations.
 
 ## License
 
